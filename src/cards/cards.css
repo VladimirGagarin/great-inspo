@@ -3958,14 +3958,62 @@
 .sc-gr-ramadan { --dot: rgba(242, 193, 78, 0.55); }
 
 /* Did You Know premium fact card */
-.sc-dyk { --text:#153b33; --muted:#55756d; display:flex; flex-direction:column; justify-content:space-between; gap:22px; min-height:300px; padding:30px; color:var(--text); background:var(--bg); }
-.sc-dyk.is-dark { --text:#e8f3ef; --muted:#a9c7bf; }
-.sc-dyk-label { color:var(--accent); font-size:11px; font-weight:800; letter-spacing:.16em; }
-.sc-dyk-label span { margin-right:7px; }
-.sc-dyk-copy { position:relative; z-index:1; font-weight:750; line-height:1.28; letter-spacing:-.025em; overflow-wrap:anywhere; color:var(--text); }
-.sc-dyk-photo { width:100%; max-height:180px; object-fit:cover; border-radius:12px; }
-.sc-dyk-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; color:var(--muted); font-size:12px; }
-.sc-dyk-footer b { color:var(--accent); font-weight:700; }
+.sc-dyk {
+  --text:#143a33; --muted:#5a7a72;
+  position:relative; overflow:hidden;
+  display:flex; flex-direction:column; gap:20px;
+  min-height:340px; padding:30px 30px 24px;
+  color:var(--text); background:var(--bg);
+  border:1px solid rgba(22,138,138,.16);
+}
+.sc-dyk.is-dark { --text:#ecf8f4; --muted:#a8c9c0; border-color: rgba(132, 255, 235, .14); }
+.sc-dyk-glow {
+  position:absolute; right:-60px; top:-40px; width:240px; height:240px; border-radius:50%;
+  background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--accent) 35%, #fff 0%), transparent 68%);
+  opacity:.7; pointer-events:none;
+}
+.sc-dyk.is-dark .sc-dyk-glow { opacity:.45; }
+.sc-dyk-top { position:relative; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.sc-dyk-label {
+  display:inline-flex; align-items:center; gap:10px;
+  color:var(--accent); font-size:12px; font-weight:800; letter-spacing:.18em;
+}
+.sc-dyk-dot {
+  width:9px; height:9px; border-radius:50%; background:var(--accent);
+  box-shadow:0 0 0 5px color-mix(in srgb, var(--accent) 14%, transparent);
+  flex-shrink:0;
+}
+.sc-dyk-q {
+  font-size:72px; line-height:.8; font-weight:900; color:var(--accent);
+  opacity:.16; margin-top:-6px; font-family: Georgia, 'Times New Roman', serif;
+}
+.sc-dyk-main { position:relative; display:flex; flex-direction:column; gap:18px; flex:1; justify-content:center; }
+.sc-dyk-copy {
+  position:relative; z-index:1;
+  font-weight:800; line-height:1.2; letter-spacing:-.03em;
+  overflow-wrap:anywhere; color:var(--text);
+  max-width: 96%;
+}
+.sc-dyk-copy::before {
+  content:""; display:block; width:52px; height:4px; border-radius:999px;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 20%, transparent));
+  margin-bottom:16px;
+}
+.sc-dyk-media { border-radius:14px; overflow:hidden; border:1px solid rgba(0,0,0,.06); }
+.sc-dyk.is-dark .sc-dyk-media { border-color: rgba(255,255,255,.08); }
+.sc-dyk-photo { width:100%; max-height:210px; object-fit:cover; display:block; }
+.sc-dyk-footer {
+  position:relative; display:flex; justify-content:space-between; align-items:center; gap:12px;
+  padding-top:14px; border-top:1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  color:var(--muted); font-size:12px;
+}
+.sc-dyk-by { font-weight:600; letter-spacing:.01em; }
+.sc-dyk-mark {
+  color:var(--accent); font-weight:800; font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  padding:6px 10px; border-radius:999px;
+}
+.sc-dyk-mark-muted { color:var(--muted); background: color-mix(in srgb, var(--muted) 10%, transparent); }
 
 /* dark-mode fixes for cards that missed is-dark */
 .sc-gh.is-dark { background:#0d1117; color:#e6edf3; }
