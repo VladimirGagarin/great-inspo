@@ -3,7 +3,7 @@ import { TEMPLATES } from '../../state';
 import { GREETINGS } from '../../cards/greetings';
 import { loadConfigPersist, saveConfigPersist } from '../../lib/persist';
 
-const PREMIUM_PASS = 'Bhorium-107';
+const PREMIUM_PASS = 'Bohrium-107';
 
 const MARKS = {
   x: '𝕏',

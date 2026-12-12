@@ -3,7 +3,7 @@ import { Btn, Field, Switch, TextArea, TextInput } from '../ui';
 import { loadConfigPersist, saveConfigPersist } from '../../lib/persist';
 import { templateCommentsPremium } from '../../state';
 
-const PREMIUM_PASS = 'Bhorium-107';
+const PREMIUM_PASS = 'Bohrium-107';
 
 const NOTES = {
   x: 'Replies render under the tweet, X style.',
