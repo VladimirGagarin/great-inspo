@@ -3958,10 +3958,11 @@
 .sc-gr-ramadan { --dot: rgba(242, 193, 78, 0.55); }
 
 /* Did You Know premium fact card */
-.sc-dyk { display:flex; flex-direction:column; justify-content:space-between; gap:22px; min-height:300px; padding:30px; color:var(--text); background:var(--bg); }
+.sc-dyk { --text:#153b33; --muted:#55756d; display:flex; flex-direction:column; justify-content:space-between; gap:22px; min-height:300px; padding:30px; color:var(--text); background:var(--bg); }
+.sc-dyk.is-dark { --text:#e8f3ef; --muted:#a9c7bf; }
 .sc-dyk-label { color:var(--accent); font-size:11px; font-weight:800; letter-spacing:.16em; }
 .sc-dyk-label span { margin-right:7px; }
-.sc-dyk-copy { position:relative; z-index:1; font-weight:750; line-height:1.28; letter-spacing:-.025em; overflow-wrap:anywhere; }
+.sc-dyk-copy { position:relative; z-index:1; font-weight:750; line-height:1.28; letter-spacing:-.025em; overflow-wrap:anywhere; color:var(--text); }
 .sc-dyk-photo { width:100%; max-height:180px; object-fit:cover; border-radius:12px; }
 .sc-dyk-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; color:var(--muted); font-size:12px; }
 .sc-dyk-footer b { color:var(--accent); font-weight:700; }
