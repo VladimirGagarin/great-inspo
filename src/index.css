@@ -1828,3 +1828,5 @@ input[type='number'] {
 @media (max-width: 520px) { .tpl-suggest { grid-template-columns: 1fr; } }
 .tpl-lock-link { color: #a5b4fc; text-decoration: underline; text-underline-offset: 2px; }
 .tpl-lock-link:hover { color: #c7d2fe; }
+.remember-profile{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--fg-2);cursor:pointer;}
+.remember-profile input{width:15px;height:15px;accent-color:var(--brand-1);}

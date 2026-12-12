@@ -7,7 +7,7 @@ import CoffeeOverlay from './components/CoffeeOverlay';
 import InstallPrompt from './components/InstallPrompt';
 import { downloadUrl, deepEqual } from './lib/format';
 import { SHARE_TEXT } from './lib/share';
-import { loadImages, saveImages, loadConfigPersist } from './lib/persist';
+import { loadImages, saveImages, loadConfigPersist, loadProfile } from './lib/persist';
 
 const EXPORT_CANVAS_BG = '#000000';
 
@@ -18,15 +18,20 @@ function isPremiumTemplate(id) {
 function initialConfig() {
   const saved = typeof window === 'undefined' ? null : loadImages();
   const persisted = typeof window === 'undefined' ? null : loadConfigPersist();
+  const profile = typeof window === 'undefined' ? null : loadProfile();
   const unlocked = Boolean(persisted?.premiumUnlocked);
   const params = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search);
   const requestedTemplate = params?.get('template');
   const requestedOk = TEMPLATES.some((item) => item.id === requestedTemplate) && (!isPremiumTemplate(requestedTemplate) || unlocked);
   const template = requestedOk ? requestedTemplate : defaultConfig.template;
-  if (!saved) return { ...defaultConfig, template };
-  return {
+  const base = {
     ...defaultConfig,
     template,
+    ...(profile ? { author: profile.author || defaultConfig.author, handle: profile.handle || defaultConfig.handle } : {}),
+  };
+  if (!saved) return base;
+  return {
+    ...base,
     photo: { ...defaultConfig.photo, ...(saved.photo ? { src: saved.photo } : {}) },
     avatar: { ...defaultConfig.avatar, ...(saved.avatar ? { src: saved.avatar } : {}) },
   };

@@ -1,5 +1,6 @@
 const IMAGES_KEY = 'greatinspo.images.v1';
 const CONFIG_KEY = 'greatinspo.config.v1';
+const PROFILE_KEY = 'greatinspo.profile.v1';
 
 export function loadImages() {
   try {
@@ -94,6 +95,38 @@ export function saveConfigPersist(patch = {}) {
 export function clearConfigPersist() {
   try {
     window.sessionStorage.removeItem(CONFIG_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadProfile() {
+  try {
+    const raw = window.localStorage.getItem(PROFILE_KEY);
+    if (!raw) return null;
+    const p = JSON.parse(raw);
+    if (!p || typeof p !== 'object') return null;
+    return {
+      author: typeof p.author === 'string' ? p.author : '',
+      handle: typeof p.handle === 'string' ? p.handle : '',
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveProfile({ author = '', handle = '' }) {
+  try {
+    window.localStorage.setItem(PROFILE_KEY, JSON.stringify({ author, handle }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearProfile() {
+  try {
+    window.localStorage.removeItem(PROFILE_KEY);
   } catch {
     /* ignore */
   }

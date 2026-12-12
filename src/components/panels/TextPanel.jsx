@@ -4,12 +4,15 @@ import { EMOJIS } from '../../state';
 import { SAMPLES } from '../../lib/samples';
 import { FONTS } from '../../lib/fonts';
 import { formatTimeStr, parseTimeStr } from '../../lib/format';
+import { loadProfile, saveProfile, clearProfile } from '../../lib/persist';
 
 export default function TextPanel({ cfg, api }) {
   const [picker, setPicker] = useState(null);
   const [cat, setCat] = useState(SAMPLES[0].id);
   const [timeDraft, setTimeDraft] = useState(null);
   const [durDraft, setDurDraft] = useState(null);
+  const [remember, setRemember] = useState(() => Boolean(loadProfile()));
+  const [savedProfile, setSavedProfile] = useState(() => Boolean(loadProfile()));
   const areaRef = useRef(null);
   const category = SAMPLES.find((s) => s.id === cat) || SAMPLES[0];
 
@@ -68,6 +71,23 @@ export default function TextPanel({ cfg, api }) {
 
   const onProgressChange = (v) => {
     api.updateLive((c) => ({ ...c, player: { ...c.player, progress: v, time: formatTimeStr((durSec * v) / 100) } }));
+  };
+
+  const saveIdentity = () => {
+    saveProfile({ author: cfg.author, handle: cfg.handle });
+    setSavedProfile(true);
+    setRemember(true);
+  };
+
+  const toggleRemember = (v) => {
+    setRemember(v);
+    if (v) {
+      saveProfile({ author: cfg.author, handle: cfg.handle });
+      setSavedProfile(true);
+    } else {
+      clearProfile();
+      setSavedProfile(false);
+    }
   };
 
   return (
@@ -191,7 +211,12 @@ export default function TextPanel({ cfg, api }) {
             value={cfg.author}
             placeholder="Alex Morgan"
             onFocus={api.checkpoint}
-            onChange={(v) => api.updateLive((c) => ({ ...c, author: v }))}
+            onChange={(v) => {
+              api.updateLive((c) => {
+                if (remember) saveProfile({ author: v, handle: c.handle });
+                return { ...c, author: v };
+              });
+            }}
           />
         </Field>
         <Field label="Handle">
@@ -200,9 +225,22 @@ export default function TextPanel({ cfg, api }) {
             mono
             placeholder="@alexmorgan"
             onFocus={api.checkpoint}
-            onChange={(v) => api.updateLive((c) => ({ ...c, handle: v }))}
+            onChange={(v) => {
+              api.updateLive((c) => {
+                if (remember) saveProfile({ author: c.author, handle: v });
+                return { ...c, handle: v };
+              });
+            }}
           />
         </Field>
+      </div>
+      <div className="row row-wrap" style={{ alignItems: 'center' }}>
+        <label className="remember-profile">
+          <input type="checkbox" checked={remember} onChange={(e) => toggleRemember(e.target.checked)} />
+          <span>Remember author &amp; handle</span>
+        </label>
+        <button type="button" className="linkbtn" onClick={saveIdentity}>Save profile</button>
+        {savedProfile && <span className="muted small">Saved on this device</span>}
       </div>
 
       <Field label="Timestamp">
