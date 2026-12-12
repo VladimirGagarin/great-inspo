@@ -11,13 +11,18 @@ import { loadImages, saveImages, loadConfigPersist } from './lib/persist';
 
 const EXPORT_CANVAS_BG = '#000000';
 
+function isPremiumTemplate(id) {
+  return Boolean(TEMPLATES.find((t) => t.id === id)?.premium);
+}
+
 function initialConfig() {
   const saved = typeof window === 'undefined' ? null : loadImages();
+  const persisted = typeof window === 'undefined' ? null : loadConfigPersist();
+  const unlocked = Boolean(persisted?.premiumUnlocked);
   const params = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search);
   const requestedTemplate = params?.get('template');
-  const template = TEMPLATES.some((item) => item.id === requestedTemplate)
-    ? requestedTemplate
-    : defaultConfig.template;
+  const requestedOk = TEMPLATES.some((item) => item.id === requestedTemplate) && (!isPremiumTemplate(requestedTemplate) || unlocked);
+  const template = requestedOk ? requestedTemplate : defaultConfig.template;
   if (!saved) return { ...defaultConfig, template };
   return {
     ...defaultConfig,
@@ -134,20 +139,30 @@ export default function App() {
     if (!node) throw new Error('Card not found');
     setBusy(true);
     try {
-      const dataUrl = await toPng(node, { pixelRatio: scale, cacheBust: true });
+      if (document.fonts?.ready) await document.fonts.ready;
+      const width = node.offsetWidth;
+      const height = node.offsetHeight;
+      const maxPx = 16000 * 16000;
+      const px = Math.max(1, Math.min(scale, Math.sqrt(maxPx / Math.max(1, width * height))));
+      const opts = { pixelRatio: px, cacheBust: true, width, height, backgroundColor: null, style: { transform: 'none' } };
+      // warm-up pass improves reliability on mobile Safari/WebKit
+      try { await toPng(node, { ...opts, pixelRatio: 1 }); } catch { /* ignore */ }
+      const dataUrl = await toPng(node, opts);
       const img = new Image();
+      img.decoding = 'async';
       await new Promise((resolve, reject) => {
         img.onload = resolve;
-        img.onerror = reject;
+        img.onerror = () => reject(new Error('Image render failed'));
         img.src = dataUrl;
       });
       const canvas = document.createElement('canvas');
       canvas.width = img.width;
       canvas.height = img.height;
       const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas not supported');
       ctx.fillStyle = EXPORT_CANVAS_BG;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      const r = Math.min(Math.max(0, Number(cfg.style.radius) || 0) * scale, Math.min(canvas.width, canvas.height) / 2);
+      const r = Math.min(Math.max(0, Number(cfg.style.radius) || 0) * px, Math.min(canvas.width, canvas.height) / 2);
       ctx.save();
       if (r > 0) {
         ctx.beginPath();
@@ -165,7 +180,13 @@ export default function App() {
       }
       ctx.drawImage(img, 0, 0);
       ctx.restore();
-      return canvas.toDataURL('image/png');
+      const blob = await new Promise((resolve) => {
+        canvas.toBlob((b) => resolve(b || null), 'image/png');
+      });
+      if (blob) return blob;
+      const fallbackUrl = canvas.toDataURL('image/png');
+      const res = await fetch(fallbackUrl);
+      return await res.blob();
     } finally {
       setBusy(false);
     }
@@ -173,8 +194,10 @@ export default function App() {
 
   const onDownload = useCallback(async () => {
     try {
-      const url = await renderPng();
+      const blob = await renderPng();
+      const url = URL.createObjectURL(blob);
       downloadUrl(url, `social-card-${Date.now()}.png`);
+      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
       flash('PNG downloaded');
       maybeShowCoffee();
     } catch (err) {
@@ -189,8 +212,7 @@ export default function App() {
         flash('Clipboard not supported in this browser');
         return;
       }
-      const url = await renderPng();
-      const blob = await (await fetch(url)).blob();
+      const blob = await renderPng();
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
       flash('Copied to clipboard');
       maybeShowCoffee();
@@ -202,16 +224,18 @@ export default function App() {
 
   const onShare = useCallback(async () => {
     try {
-      const url = await renderPng();
-      const blob = await (await fetch(url)).blob();
+      const blob = await renderPng();
       const file = new File([blob], 'social-card.png', { type: 'image/png' });
       const payload = { title: 'GreatInspo card', text: SHARE_TEXT };
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ ...payload, files: [file] });
       } else if (navigator.share) {
-        await navigator.share({ ...payload, url: window.location.href });
+        const url = URL.createObjectURL(blob);
+        downloadUrl(url, `social-card-${Date.now()}.png`);
+        window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+        flash('Image downloaded (share not supported)');
       } else {
-        flash('Sharing not supported here — use Copy to clipboard');
+        flash('Sharing not supported here — use Download PNG');
         return;
       }
       maybeShowCoffee();

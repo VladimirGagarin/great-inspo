@@ -1,4 +1,9 @@
+import { useState } from 'react';
 import { Btn, Field, Switch, TextArea, TextInput } from '../ui';
+import { loadConfigPersist, saveConfigPersist } from '../../lib/persist';
+import { templateCommentsPremium } from '../../state';
+
+const PREMIUM_PASS = 'Bhorium-107';
 
 const NOTES = {
   x: 'Replies render under the tweet, X style.',
@@ -13,6 +18,49 @@ const NOTES = {
 };
 
 export default function CommentsPanel({ cfg, api }) {
+  const locked = templateCommentsPremium(cfg.template) && !loadConfigPersist()?.premiumUnlocked;
+  const [pass, setPass] = useState('');
+  const [passErr, setPassErr] = useState('');
+  const [unlocked, setUnlocked] = useState(!locked);
+
+  const unlock = (e) => {
+    e.preventDefault();
+    if (pass.trim() === PREMIUM_PASS) {
+      saveConfigPersist({ ...(loadConfigPersist() || {}), premiumUnlocked: true });
+      setUnlocked(true);
+      setPassErr('');
+      return;
+    }
+    setPassErr('Incorrect password.');
+  };
+
+  if (!unlocked) {
+    return (
+      <div className="stack">
+        <p className="muted small">This is a premium feature.</p>
+        <form className="tpl-lock-card" style={{ padding: 14, maxHeight: 'none' }} onSubmit={unlock}>
+          <div className="tpl-lock-head" style={{ marginBottom: 10 }}>
+            <span className="tpl-premium">PREMIUM</span>
+            <b style={{ fontSize: 15 }}>Password required</b>
+            <p className="muted small">Only people with the password can access premium comments.</p>
+            <p className="muted small">
+              Contact for password: <a className="tpl-lock-link" href="tel:+254741146031">+254 741 146 031</a>
+              {' · '}
+              <a className="tpl-lock-link" href="https://wa.me/254741146031" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            </p>
+          </div>
+          <label className="fld">
+            <span className="fld-label">Password</span>
+            <input className="textinput" type="password" value={pass} onChange={(e) => { setPass(e.target.value); setPassErr(''); }} placeholder="Password" />
+          </label>
+          {passErr && <p className="tpl-lock-err">{passErr}</p>}
+          <div className="row" style={{ marginTop: 10 }}>
+            <button type="submit" className="btn btn-primary">Unlock</button>
+          </div>
+        </form>
+      </div>
+    );
+  }
   const items = cfg.comments.items;
   const template = cfg.template;
 

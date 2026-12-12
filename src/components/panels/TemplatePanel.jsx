@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { TEMPLATES } from '../../state';
 import { GREETINGS } from '../../cards/greetings';
+import { loadConfigPersist, saveConfigPersist } from '../../lib/persist';
+
+const PREMIUM_PASS = 'Bhorium-107';
 
 const MARKS = {
   x: '𝕏',
@@ -87,7 +90,12 @@ export default function TemplatePanel({ cfg, api }) {
     if (requestedCategory === 'social' || requestedCategory === 'aesthetic') return requestedCategory;
     return TEMPLATES.find((item) => item.id === params.get('template'))?.cat === 'aesthetic' ? 'aesthetic' : 'social';
   });
+  const [unlocked, setUnlocked] = useState(() => Boolean(loadConfigPersist()?.premiumUnlocked));
+  const [pendingTemplate, setPendingTemplate] = useState(null);
+  const [pass, setPass] = useState('');
+  const [passErr, setPassErr] = useState('');
   const list = TEMPLATES.filter((t) => (t.cat === 'aesthetic' ? 'aesthetic' : 'social') === cat);
+  const freeSuggestions = TEMPLATES.filter((t) => !t.premium).slice(0, 4);
 
   const setCategory = (category) => {
     setCat(category);
@@ -96,7 +104,7 @@ export default function TemplatePanel({ cfg, api }) {
     window.history.replaceState({}, '', url);
   };
 
-  const selectTemplate = (template) => {
+  const applyTemplate = (template) => {
     const presetMsgs = Object.values(GREETINGS).map((g) => g.msg);
     api.update((c) => ({
       ...c,
@@ -109,6 +117,32 @@ export default function TemplatePanel({ cfg, api }) {
     url.searchParams.set('template', template);
     url.searchParams.set('category', templateCategory);
     window.history.replaceState({}, '', url);
+  };
+
+  const selectTemplate = (template) => {
+    const t = TEMPLATES.find((item) => item.id === template);
+    if (t?.premium && !unlocked) {
+      setPendingTemplate(template);
+      setPass('');
+      setPassErr('');
+      return;
+    }
+    applyTemplate(template);
+  };
+
+  const unlock = (e) => {
+    e.preventDefault();
+    if (pass.trim() === PREMIUM_PASS) {
+      saveConfigPersist({ ...(loadConfigPersist() || {}), premiumUnlocked: true });
+      setUnlocked(true);
+      const next = pendingTemplate;
+      setPendingTemplate(null);
+      setPass('');
+      setPassErr('');
+      if (next) applyTemplate(next);
+      return;
+    }
+    setPassErr('Incorrect password.');
   };
 
   return (
@@ -135,7 +169,7 @@ export default function TemplatePanel({ cfg, api }) {
           <button
             key={t.id}
             type="button"
-            className={`tpl ${cfg.template === t.id ? 'is-active' : ''}`}
+            className={`tpl ${cfg.template === t.id ? 'is-active' : ''} ${t.premium && !unlocked ? 'is-locked' : ''}`}
             onClick={() => selectTemplate(t.id)}
           >
             <span
@@ -148,10 +182,60 @@ export default function TemplatePanel({ cfg, api }) {
               <b>{t.name}</b>
               <i>{t.hint}</i>
             </span>
-            {t.premium && <span className="tpl-premium">PREMIUM</span>}
+            {t.premium && <span className="tpl-premium">{unlocked ? 'PREMIUM' : 'LOCKED'}</span>}
           </button>
         ))}
       </div>
+
+      {pendingTemplate && (
+        <div className="tpl-lock-overlay" role="dialog" aria-modal="true" aria-label="Premium template locked">
+          <form className="tpl-lock-card" onSubmit={unlock}>
+            <div className="tpl-lock-head">
+              <span className="tpl-premium">PREMIUM</span>
+              <b>Enter password to unlock this theme</b>
+              <p className="muted small">Only people with the password can access premium templates.</p>
+              <p className="muted small">
+                Contact for password: <a className="tpl-lock-link" href="tel:+254741146031">+254 741 146 031</a>
+                {' · '}
+                <a className="tpl-lock-link" href="https://wa.me/254741146031" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              </p>
+            </div>
+            <label className="fld">
+              <span className="fld-label">Password</span>
+              <input
+                className="textinput"
+                type="password"
+                value={pass}
+                onChange={(e) => { setPass(e.target.value); setPassErr(''); }}
+                placeholder="Password"
+                autoFocus
+              />
+            </label>
+            {passErr && <p className="tpl-lock-err">{passErr}</p>}
+            <div className="row">
+              <button type="submit" className="btn btn-primary">Unlock</button>
+              <button type="button" className="btn" onClick={() => setPendingTemplate(null)}>Cancel</button>
+            </div>
+            <div className="divider" />
+            <div className="fld">
+              <span className="fld-label">Free template suggestions</span>
+              <div className="tpl-suggest">
+                {freeSuggestions.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className="tpl-suggest-btn"
+                    onClick={() => { setPendingTemplate(null); applyTemplate(t.id); }}
+                  >
+                    <span className="tpl-mark" style={{ background: `linear-gradient(135deg, hsl(${HUES[t.id]} 80% 55%), hsl(${(HUES[t.id] + 40) % 360} 75% 45%))` }}>{MARKS[t.id]}</span>
+                    <span>{t.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
