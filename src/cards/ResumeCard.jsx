@@ -6,7 +6,7 @@ export default function ResumeCard({ cfg }) {
   const bg = cardBackground(cfg, '#ffffff', '#12161f');
 
   return (
-    <div className="card-root sc-res" style={cardVars(cfg, { accent, bg })}>
+    <div className={`card-root sc-res ${cfg.dark ? 'is-dark' : ''}`} style={cardVars(cfg, { accent, bg })}>
       <div className="sc-res-head">
         <Avatar cfg={cfg} size={64} />
         <div className="sc-res-nameline">

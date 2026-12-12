@@ -6,7 +6,7 @@ export default function WikipediaCard({ cfg }) {
   const bg = cardBackground(cfg, '#f8f9fa', '#202122');
 
   return (
-    <div className="card-root sc-wiki" style={cardVars(cfg, { accent, bg })}>
+    <div className={`card-root sc-wiki ${cfg.dark ? 'is-dark' : ''}`} style={cardVars(cfg, { accent, bg })}>
       <div className="sc-wiki-head">
         <span className="sc-wiki-logo">W</span>
         <div className="sc-wiki-titleblock">

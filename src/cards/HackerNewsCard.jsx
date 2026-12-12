@@ -7,7 +7,7 @@ export default function HackerNewsCard({ cfg }) {
   const bg = cardBackground(cfg, '#f6f6ef', '#1a1a1a');
 
   return (
-    <div className="card-root sc-hn" style={cardVars(cfg, { accent, bg })}>
+    <div className={`card-root sc-hn ${cfg.dark ? 'is-dark' : ''}`} style={cardVars(cfg, { accent, bg })}>
       <div className="sc-hn-head">
         <span className="sc-hn-logo">Y</span>
         <span className="sc-hn-title">Hacker News</span>

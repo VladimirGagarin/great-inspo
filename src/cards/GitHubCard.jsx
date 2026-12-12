@@ -7,7 +7,7 @@ export default function GitHubCard({ cfg }) {
   const bg = cardBackground(cfg, '#f6f8fa', '#0d1117');
 
   return (
-    <div className="card-root sc-gh" style={cardVars(cfg, { accent, bg })}>
+    <div className={`card-root sc-gh ${cfg.dark ? 'is-dark' : ''}`} style={cardVars(cfg, { accent, bg })}>
       <div className="sc-gh-head">
         <span className="sc-gh-badge">PUBLIC</span>
         <span className="sc-gh-lang"><i className="sc-gh-dot" />JavaScript</span>

@@ -3965,3 +3965,29 @@
 .sc-dyk-photo { width:100%; max-height:180px; object-fit:cover; border-radius:12px; }
 .sc-dyk-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; color:var(--muted); font-size:12px; }
 .sc-dyk-footer b { color:var(--accent); font-weight:700; }
+
+/* dark-mode fixes for cards that missed is-dark */
+.sc-gh.is-dark { background:#0d1117; color:#e6edf3; }
+.sc-gh.is-dark .sc-gh-badge { border-color: rgba(240,246,252,.2); }
+.sc-gh.is-dark .sc-gh-meta,
+.sc-gh.is-dark .sc-gh-desc,
+.sc-gh.is-dark .sc-gh-commit { opacity:.9; color:#c9d1d9; }
+.sc-wiki.is-dark { background:#202122; color:#eaecf0; }
+.sc-wiki.is-dark .sc-wiki-logo { border-color:#72777d; color:#eaecf0; }
+.sc-wiki.is-dark .sc-wiki-rule { background:#72777d; }
+.sc-wiki.is-dark .sc-wiki-sub,
+.sc-wiki.is-dark .sc-wiki-footer { color:#c8ccd1; opacity:1; }
+.sc-res.is-dark { background:#12161f; color:#eef2f7; }
+.sc-res.is-dark .sc-res-role,
+.sc-res.is-dark .sc-res-foot,
+.sc-res.is-dark .sc-res-body { color:#cbd5e1; opacity:1; }
+.sc-res.is-dark .sc-res-skill { background: rgba(148,163,184,.16); color:#e2e8f0; }
+.sc-hn.is-dark { background:#1a1a1a; color:#f1f1f1; }
+.sc-hn.is-dark .sc-hn-domain,
+.sc-hn.is-dark .sc-hn-sub { color:#b8b8b8; opacity:1; }
+.sc-hn.is-dark .sc-hn-comments,
+.sc-hn.is-dark .sc-hn-link { color:#e8e8e8; opacity:1; }
+.sc-bp.is-dark { color:#efe4d2; }
+.sc-bp.is-dark .sc-bp-rule { background: rgba(239,228,210,.35); }
+.sc-bp.is-dark .sc-bp-photo-frame { border-color: rgba(239,228,210,.35); background: rgba(255,255,255,.04); }
+.sc-bp.is-dark .sc-bp-footer { border-top-color: rgba(239,228,210,.25); }

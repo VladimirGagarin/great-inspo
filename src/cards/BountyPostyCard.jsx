@@ -7,7 +7,7 @@ export default function BountyPostyCard({ cfg, api }) {
   const bg = cardBackground(cfg, '#f3e7d7', '#151412');
 
   return (
-    <div className="card-root sc-bp is-paper" style={cardVars(cfg, { bg, accent })}>
+    <div className={`card-root sc-bp is-paper ${cfg.dark ? 'is-dark' : ''}`} style={cardVars(cfg, { bg, accent })}>
       <div className="sc-bp-poster">
         <div className="sc-bp-heading"><span>✦</span> BOUNTY <span>✦</span></div>
         <div className="sc-bp-rule" />
