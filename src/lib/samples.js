@@ -176,6 +176,25 @@ export const SAMPLES = [
       'Be the person your dog thinks you are.',
     ],
   },
+  {
+    id: 'didyouknow',
+    emoji: '💡',
+    label: 'Did You Know?',
+    items: [
+      'Did you know? Honey never spoils — archaeologists found edible honey in ancient Egyptian tombs.',
+      'Did you know? Octopuses have three hearts and blue blood.',
+      'Did you know? Bananas are berries, but strawberries are not.',
+      'Did you know? A day on Venus is longer than a year on Venus.',
+      'Did you know? Your brain uses about 20% of your body’s energy.',
+      'Did you know? Sharks existed before trees.',
+      'Did you know? The Eiffel Tower can grow taller in summer due to heat expansion.',
+      'Did you know? Wombat poop is cube-shaped.',
+      'Did you know? There are more stars in the universe than grains of sand on Earth.',
+      'Did you know? Hot water can freeze faster than cold water — the Mpemba effect.',
+      'Did you know? A group of flamingos is called a flamboyance.',
+      'Did you know? The human body glows faintly, but our eyes can’t see it.',
+    ],
+  },
 ];
 
 export const SAMPLE_COUNT = SAMPLES.reduce((n, s) => n + s.items.length, 0);
